@@ -1,0 +1,16 @@
+**
+!src/engine/**/*.ts
+!analysis/package.json
+!analysis/pnpm-lock.yaml
+!analysis/pnpm-workspace.yaml
+!analysis/tsconfig*.json
+!analysis/nginx.conf
+!analysis/apps/*/package.json
+!analysis/apps/*/tsconfig.json
+!analysis/apps/web/vite.config.ts
+!analysis/apps/web/index.html
+!analysis/apps/*/src/**
+!analysis/packages/*/package.json
+!analysis/packages/*/tsconfig.json
+!analysis/packages/*/src/**
+!package.json

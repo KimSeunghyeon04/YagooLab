@@ -1,0 +1,60 @@
+@import "./styles/design-tokens.css";
+@import "./styles/foundation-layout.css";
+@import "./styles/replay.css";
+@import "./styles/responsive.css";
+@import "./styles/analysis-workspace.css";
+
+.league-switch {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.league-switch select {
+  max-width: min(30vw, 16rem);
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+}
+@media (max-width: 540px) {
+  .league-switch {
+    font-size: 0;
+    gap: 0;
+  }
+  .league-switch select {
+    font-size: 0.875rem;
+  }
+  .topbar:has(.league-switch) .brand-name {
+    font-size: 0;
+    gap: 0;
+  }
+}
+
+.published-filters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.published-filters label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.published-filters input,
+.published-filters select {
+  font: inherit;
+  min-height: 2.5rem;
+  max-width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #a6b9af;
+  border-radius: 4px;
+  color: inherit;
+  background: white;
+}

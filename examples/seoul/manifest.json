@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "gid": "SDN202403200",
+  "archive": "fd0a2b6bc16a2b8e54d45e854420467702bdefde92ef75a316be9364e2c2e832",
+  "source": "https://www.retrosheet.org/downloads/2024/2024csvs.zip",
+  "retrieved": "2026-12-25",
+  "files": {
+    "gameinfo": {
+      "source": "2024gameinfo.csv",
+      "rows": 1,
+      "sha256": "aec3bda09f6683e180dc6ce009ec5b8409a791b5c1d0a6511a53f8dbee9db3d5"
+    },
+    "batting": {
+      "source": "2024batting.csv",
+      "rows": 34,
+      "sha256": "e69a4a905e451ff5d007fb20f7a58d0700511e6ca3971b7e3d6e664064a4f58c"
+    },
+    "pitching": {
+      "source": "2024pitching.csv",
+      "rows": 13,
+      "sha256": "f7050e931a447d18fd505a40a5874140785087edef7259bfc90d3f4430352af9"
+    },
+    "teamstats": {
+      "source": "2024teamstats.csv",
+      "rows": 2,
+      "sha256": "393380e78517f18097013bd940e1c6307ab4f1c025ce46b9b9098f5ba02f4bca"
+    },
+    "plays": {
+      "source": "2024plays.csv",
+      "rows": 83,
+      "sha256": "eb430472fb849864ac1e1beeb50434d002c7a6d2a0c2030a2eabee5b4c7d78b5"
+    },
+    "allplayers": {
+      "source": "2024allplayers.csv",
+      "rows": 34,
+      "sha256": "631286564e63bd6c1c3f13007e1cee0f68d7a21123ceade447268a4c6db644b9"
+    }
+  }
+}

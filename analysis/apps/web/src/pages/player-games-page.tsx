@@ -1,0 +1,157 @@
+import { activeLeague } from "../league";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { Value } from "@sinclair/typebox/value";
+import { PlayerGameRecordsQuerySchema, type PlayerGameRecordsResponse } from "@bw/contracts";
+import { AnalysisEvidenceLink } from "../analysis/analysis-evidence-link";
+import { AnalysisQueryError } from "../analysis/analysis-query-error";
+import { playerAnalysisHref } from "../analysis/player-analysis-navigation";
+import { PlayerRecordTable } from "../analysis/player-record-table";
+import { usePlayerRecordScope } from "../analysis/use-player-record-scope";
+import { PlayerReportPeriod } from "../analysis/player-report-period";
+import { formatInnings } from "../analysis/statistics-format";
+import { gameRecordOptions } from "../api/player-report-queries";
+import { replayGameUrl } from "../replay/evidence-target";
+
+const sideLabels = { away: "원정", home: "홈", both: "홈·원정" };
+
+function GameRecords({ data }: { data: PlayerGameRecordsResponse }) {
+  const label = data.role === "batter" ? "경기별 타격 성적" : "경기별 등판 성적";
+  const game = (row: PlayerGameRecordsResponse["rows"][number]) => ({
+    id: row.gameId,
+    heading: activeLeague.observations ? (
+      <Link
+        to={
+          "/analysis/observations?" +
+          new URLSearchParams({ game: row.gameId, revision: String(row.revision) })
+        }
+      >
+        {row.gameDate}
+      </Link>
+    ) : (
+      <AnalysisEvidenceLink
+        to={replayGameUrl(row.gameId, row.revision)}
+        label={`${row.gameDate} · ${row.opponents.join(" · ")} 경기 재생`}
+      >
+        {row.gameDate}
+      </AnalysisEvidenceLink>
+    ),
+    context: [row.opponents.join(" · "), sideLabels[row.side], row.teams.join(" · ")],
+  });
+  return (
+    <PlayerRecordTable
+      label={label}
+      columns={[
+        "날짜",
+        "상대",
+        "구분",
+        "팀",
+        ...(data.role === "batter"
+          ? ["타석", "타수", "안타", "홈런", "볼넷", "삼진", "득점"]
+          : ["이닝", "상대 타자", "피안타", "실점", "자책점", "볼넷", "삼진", "투구 수"]),
+      ]}
+      rows={
+        data.role === "batter"
+          ? data.rows.map((row) => {
+              const { id, heading, context } = game(row);
+              return {
+                id,
+                heading,
+                values: [
+                  ...context,
+                  row.plateAppearances,
+                  row.atBats,
+                  row.hits,
+                  row.homeRuns,
+                  row.walks,
+                  row.strikeouts,
+                  row.runs,
+                ],
+              };
+            })
+          : data.rows.map((row) => {
+              const { id, heading, context } = game(row);
+              return {
+                id,
+                heading,
+                values: [
+                  ...context,
+                  formatInnings(row.outsRecorded),
+                  row.battersFaced,
+                  row.hits,
+                  row.runs,
+                  row.earnedRuns ?? "—",
+                  row.walks,
+                  row.strikeouts,
+                  row.pitches ?? "—",
+                ],
+              };
+            })
+      }
+    />
+  );
+}
+
+export function PlayerGamesPage() {
+  const { season, scope, sample, query, identity, role, rawId, loading } = usePlayerRecordScope();
+  const valid = Value.Check(PlayerGameRecordsQuerySchema, query);
+  const error =
+    scope.error ?? (query !== null && !valid ? "선수 조회 조건이 올바르지 않습니다." : null);
+  const records = useQuery({
+    ...gameRecordOptions(query),
+    enabled: error === null && valid && !loading,
+  });
+  return (
+    <div className="page-stack">
+      <PlayerReportPeriod mode="games" />
+      <header className="page-header player-season-heading">
+        <h1>경기별 성적</h1>
+      </header>
+      {error !== null && <p role="alert">{error}</p>}
+      {error === null && query === null && <p role="status">경기별 기록을 볼 선수를 선택하세요.</p>}
+      {error === null && (loading || records.isFetching) && (
+        <p role="status">경기별 기록을 읽고 있습니다.</p>
+      )}
+      {error === null && <AnalysisQueryError queries={[records]} />}
+      {records.data?.rows.length === 0 && (
+        <p role="status">선택한 범위에 경기별 기록이 없습니다.</p>
+      )}
+      {(records.data?.rows.length && !activeLeague.observations && role === "pitcher" && rawId && (
+        <section className="player-report-related" aria-label="등판 심화 분석">
+          <Link
+            to={playerAnalysisHref(
+              "/analysis/pitcher-changes",
+              role,
+              rawId,
+              season,
+              sample === undefined
+                ? scope.options
+                : { competition: scope.options.competition ?? "regular" },
+              undefined,
+              identity ?? undefined,
+            )}
+          >
+            최근 변화 · 최근 3경기와 직전 5경기
+          </Link>
+          <Link
+            to={playerAnalysisHref(
+              "/analysis/pitcher-workload",
+              role,
+              rawId,
+              season,
+              sample === undefined
+                ? scope.options
+                : { competition: scope.options.competition ?? "regular" },
+              undefined,
+              identity ?? undefined,
+            )}
+          >
+            등판 간격과 투구 부담
+          </Link>
+        </section>
+      )) ||
+        null}
+      {records.data && records.data.rows.length > 0 && <GameRecords data={records.data} />}
+    </div>
+  );
+}

@@ -1,0 +1,50 @@
+import { Value } from "@sinclair/typebox/value";
+import {
+  canonicalStringify,
+  PitchLocationComparisonResponseSchema,
+  pitchLocationComparisonQueries,
+  pitchOutcomeScope,
+  type PitchLocationComparisonQuery,
+} from "@bw/contracts";
+import { requestJson } from "./transport";
+
+export async function getPitchLocationComparison(
+  query: PitchLocationComparisonQuery,
+  id: string,
+  signal: AbortSignal,
+) {
+  const params = new URLSearchParams(
+    Object.entries(query).map(([key, value]) => [key, String(value)]),
+  );
+  const result = Value.Decode(
+    PitchLocationComparisonResponseSchema,
+    await requestJson(
+      `/api/v2/analysis/pitch-location/${encodeURIComponent(id)}/comparison?${params}`,
+      { signal },
+    ),
+  );
+  const expected = pitchLocationComparisonQueries(query);
+  if (
+    result.pitcherId !== id ||
+    canonicalStringify(result.query) !== canonicalStringify(query) ||
+    canonicalStringify(result.first.query) !== canonicalStringify(expected.first) ||
+    canonicalStringify(result.second.query) !== canonicalStringify(expected.second) ||
+    canonicalStringify(result.first.scope) !==
+      canonicalStringify(pitchOutcomeScope(expected.first)) ||
+    canonicalStringify(result.second.scope) !==
+      canonicalStringify(pitchOutcomeScope(expected.second)) ||
+    [result.first, result.second].some(
+      (period) =>
+        period.cells.reduce((sum, cell) => sum + cell.pitches, 0) !==
+          period.coverage.locationPitches ||
+        period.coverage.locationPitches + period.coverage.missingLocation !==
+          period.total.pitches ||
+        period.total.pitches + period.coverage.excludedSituations !==
+          period.coverage.filteredPitches ||
+        period.cells.some((cell, index) => cell.key !== String(index)),
+    ) ||
+    result.differences.some((cell, index) => cell.cell !== index)
+  )
+    throw new Error("코스 비교의 요청 범위 또는 표본 합계가 다릅니다.");
+  return result;
+}

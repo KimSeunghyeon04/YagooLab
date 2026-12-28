@@ -1,0 +1,63 @@
+{
+  "name": "baseball-workbench",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.15.1",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "prettier": {
+    "overrides": [
+      {
+        "files": "src/engine/*.ts",
+        "options": {
+          "printWidth": 100
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "pitches": "node scripts/pitches.ts",
+    "compare": "node scripts/compare.ts",
+    "season": "node scripts/import-season.ts",
+    "test:season": "node --test tests/season-db.ts && node tests/season-browser.ts",
+    "start": "node src/server.ts",
+    "demo": "node scripts/demo.ts",
+    "test": "tsc && node --test tests/unit.ts tests/season.ts tests/engine.ts tests/pitches.ts && node --test dist/tests/models.js",
+    "integration": "node --test tests/database.ts",
+    "e2e": "node tests/browser.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write src scripts tests examples/pitches.ts examples/models.ts README.md docs package.json",
+    "check": "prettier --check src scripts tests examples/pitches.ts examples/models.ts README.md docs package.json && tsc && node --test tests/unit.ts tests/season.ts tests/engine.ts tests/pitches.ts && node --test dist/tests/models.js",
+    "verify": "node scripts/verify.ts",
+    "models": "tsc && node dist/scripts/models.js",
+    "analysis:retrosheet": "node scripts/retrosheet-common.ts",
+    "verify:retrosheet": "node scripts/verify-retrosheet.mjs",
+    "analysis:db": "node scripts/analysis-db.ts",
+    "test:analysis-db": "node --test tests/analysis-db.ts",
+    "analysis:flow": "node scripts/analysis-flow.ts",
+    "analysis:raw": "node scripts/analysis-raw.ts",
+    "analysis:archive": "node scripts/analysis-archive.ts",
+    "analysis:original": "node scripts/analysis-original.ts",
+    "analysis:history": "node scripts/analysis-history.ts",
+    "analysis:audit": "node scripts/analysis-audit.ts",
+    "analysis:reference": "node scripts/analysis-reference.ts",
+    "analysis:identity": "node scripts/analysis-identity.ts",
+    "analysis:calendar": "node scripts/analysis-calendar.ts",
+    "analysis:pitch": "node scripts/analysis-pitch.ts"
+  },
+  "dependencies": {
+    "csv-parse": "6.1.0",
+    "pg": "8.16.3",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.0",
+    "@types/pg": "8.15.5",
+    "typescript": "5.9.3",
+    "playwright": "1.62.0",
+    "prettier": "3.6.2"
+  }
+}

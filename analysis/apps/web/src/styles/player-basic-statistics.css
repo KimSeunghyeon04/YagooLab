@@ -1,0 +1,116 @@
+.page-header.player-season-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.page-header.player-season-heading .analysis-caption {
+  margin: 0;
+}
+.player-season-records {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.player-season-records h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.player-league-comparison,
+.player-split-counts {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.player-league-comparison {
+  padding: 16px;
+}
+.player-league-comparison-dates {
+  display: inline-block;
+  margin-inline-start: 8px;
+  color: var(--ui-muted);
+}
+.player-league-comparison p,
+.player-split-counts p {
+  margin: 0;
+}
+.player-report-table {
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+}
+.player-report-table thead,
+.player-report-table thead tr > :first-child {
+  background: var(--ui-surface-subtle);
+}
+.player-season-records .player-report-table tbody tr:has(th [aria-current="true"]) > * {
+  background: var(--ui-surface-subtle);
+  font-weight: 700;
+}
+.player-season-records .player-report-table th [aria-current="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.player-report-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.player-season-records .analysis-caption {
+  margin: 8px 0 0;
+}
+.panel.player-report-filters {
+  padding: 0;
+}
+.player-report-filters > summary {
+  padding: 12px 16px;
+  color: var(--ui-accent);
+  font-size: 13px;
+  line-height: 1.7;
+  cursor: pointer;
+}
+.player-report-filters > summary strong {
+  font-weight: 650;
+}
+.player-report-filters[open] > summary {
+  border-bottom: 1px solid var(--ui-line);
+}
+.player-report-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px;
+}
+.player-report-filter-fields label {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  color: var(--ui-muted);
+  font-size: 12px;
+}
+.player-report-filter-fields :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font: inherit;
+}
+.player-report-filters > .analysis-caption {
+  margin: 0;
+  padding: 0 16px 16px;
+}
+@media (max-width: 640px) {
+  .player-report-filter-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 12px;
+    gap: 12px;
+  }
+}
+.player-basic-comparison-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

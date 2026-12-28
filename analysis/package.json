@@ -1,0 +1,32 @@
+{
+  "name": "baseball-analysis",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.15.1",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build:server": "tsc -b tsconfig.json",
+    "build:web": "pnpm --filter @bw/web run build",
+    "build": "pnpm build:server && pnpm build:web",
+    "start": "node apps/server/dist/main.js",
+    "web": "pnpm --filter @bw/web run dev",
+    "test": "pnpm build:server && vitest run --dir tests",
+    "typecheck": "pnpm build:server && pnpm --filter @bw/web typecheck",
+    "train:run": "node apps/server/dist/maintenance/train-run-expectancy.js",
+    "train:quality": "node apps/server/dist/maintenance/train-pitch-quality.js",
+    "train:park": "node apps/server/dist/maintenance/train-park-environment.js",
+    "train:matchup": "node apps/server/dist/maintenance/train-matchup.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "@types/pg": "^8.15.5",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4",
+    "prettier": "^3.6.2",
+    "pg": "^8.16.3",
+    "@sinclair/typebox": "^0.34.41"
+  }
+}

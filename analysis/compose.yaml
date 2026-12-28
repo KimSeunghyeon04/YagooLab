@@ -1,0 +1,55 @@
+name: baseball-workbench-analysis
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: analysis/Dockerfile
+      target: api
+    init: true
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      BW_DATA_DIR: /home/node/analysis
+      BW_HOST: "${BW_HOST:-host.docker.internal}"
+      BW_PORT: "${BW_PORT:?set BW_PORT}"
+      BW_DATABASE: "${BW_DATABASE:?set BW_DATABASE}"
+      BW_USER: "${BW_USER:?set BW_USER}"
+      BW_LEAGUES: "${BW_LEAGUES:-}"
+      BW_DATASET: "${BW_DATASET:-}"
+      BW_KEY: /run/secrets/bw_password
+      BW_AUTO_REFRESH: "${BW_AUTO_REFRESH:-true}"
+    secrets:
+      - bw_password
+    volumes:
+      - type: bind
+        source: "${BW_DATA_DIR:-./.bw-analysis}"
+        target: /home/node/analysis
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 10s
+      timeout: 8s
+      retries: 6
+  web:
+    build:
+      context: ..
+      dockerfile: analysis/Dockerfile
+      target: web
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health/ready"]
+      interval: 5s
+      timeout: 8s
+      retries: 6
+    ports:
+      - "127.0.0.1:${BW_WEB_PORT:-8082}:80"
+secrets:
+  bw_password:
+    file: "${BW_KEY:?set BW_KEY to the local password file}"

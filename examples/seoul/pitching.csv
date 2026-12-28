@@ -1,0 +1,14 @@
+row,gid,id,team,stattype,p_bfp,p_ipouts
+2,SDN202403200,glast001,LAN,value,20,15
+3,SDN202403200,brasr001,LAN,value,3,3
+4,SDN202403200,hudsd001,LAN,value,4,3
+5,SDN202403200,kellj001,LAN,value,4,3
+6,SDN202403200,phile001,LAN,value,3,3
+7,SDN202403200,darvy001,SDN,value,17,11
+8,SDN202403200,cosgt001,SDN,value,4,2
+9,SDN202403200,deloe001,SDN,value,3,3
+10,SDN202403200,matsy001,SDN,value,3,2
+11,SDN202403200,peraw002,SDN,value,5,3
+12,SDN202403200,britj003,SDN,value,3,1
+13,SDN202403200,morea001,SDN,value,4,2
+14,SDN202403200,estrj002,SDN,value,6,3

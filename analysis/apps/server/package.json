@@ -1,0 +1,24 @@
+{
+  "name": "@bw/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fastify/type-provider-typebox": "^5.2.0",
+    "@bw/contracts": "workspace:*",
+    "@bw/game-core": "workspace:*",
+    "@bw/persistence": "workspace:*",
+    "@bw/replay": "workspace:*",
+    "@sinclair/typebox": "^0.34.41",
+    "fastify": "^5.6.1",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.5"
+  }
+}

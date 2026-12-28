@@ -1,0 +1,21 @@
+name: baseball-seoul-demo
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: bw_seoul_owner
+      POSTGRES_DB: bw_seoul
+      POSTGRES_PASSWORD: ${BW_LOCAL_KEY:?Use the demo launcher}
+    ports:
+      - "127.0.0.1:54867:5432"
+    volumes:
+      - storage:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U bw_seoul_owner -d bw_seoul"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  storage:
+    labels:
+      org.baseball-workbench.owner: seoul-demo-v1
