@@ -4,7 +4,11 @@ Yagoo Lab(야구랩)은 여러 리그의 야구 기록을 분석하고 경기를
 
 > The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at 20 Sunset Rd., Newark, DE 19711.
 
-경기별 기록을 독립 PostgreSQL에 적재하려면 [공통 분석 DB와 검증기](docs/analysis-db.md)를 참조하세요.
+## 다른 리그 연동
+
+**[Yagoo Lab Data Specification](docs/analysis-db.md)**에서 공통 데이터 규격과 PostgreSQL 적재 절차를 확인하세요. [한 경기로 시작하기](docs/analysis-db.md#한-경기로-시작하기)는 가상 리그의 기록을 생성하고 분석 API에서 선수·팀 성적을 대조하는 예제입니다.
+
+[필드 매핑](docs/analysis-db.md#리그별-필드-매핑) · [전송 형식](docs/analysis-db.md#전송-형식) · [투구·재생 등 확장 규격](docs/analysis-db.md#확장-규격) · [실제 MLB 변환 예제](docs/retrosheet-common.md)
 
 ## 공통 DB 분석 앱
 
@@ -104,4 +108,4 @@ corepack pnpm models
 
 [계약과 검증 근거](docs/architecture.md) · [원본 파일 목록](examples/seoul/manifest.json) · [자료 고지](data/NOTICE)
 
-서울 개막전 예제와 지정된 정규시즌 배포본을 지원합니다. 외부 업로드, 자동 수집, 투수별 투구 수, WPA, 배포본으로 학습한 예측 모델과 실측 투구 추적 자료 연동은 제공하지 않습니다. 소스 코드의 배포 라이선스는 미정입니다. 자료의 이용 조건과 코드 라이선스는 별개입니다.
+루트의 Retrosheet 데모는 서울 개막전 예제와 지정된 정규시즌 배포본을 지원합니다. 외부 업로드, 자동 수집, 투수별 투구 수, WPA, 배포본으로 학습한 예측 모델과 실측 투구 추적 자료 연동은 제공하지 않습니다. 소스 코드의 배포 라이선스는 미정입니다. 자료의 이용 조건과 코드 라이선스는 별개입니다.
