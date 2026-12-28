@@ -1,4 +1,4 @@
-# 공통 DB 분석 서버와 웹
+# Yagoo Lab 공통 DB 분석 서버와 웹
 
 이 디렉터리의 서버는 PostgreSQL 16의 `analysis_v1` 발행본에서 경기와 분석 기준을 읽습니다. 선수·팀 기록, 기간 비교, 투구 및 타석 분석, 주루, 맞대결, 구장 보정, 모델 관리와 경기 재생을 제공합니다. [Retrosheet 데모](../README.md)와 공통 계산 모듈 [src/engine](../src/engine)을 공유합니다. 데모 DB는 별도입니다.
 

@@ -9,7 +9,7 @@ const icon = `<svg width="31" height="31" viewBox="0 0 40 40" aria-hidden="true"
 const form = (title: string) =>
   `<form action="/import/seoul" method="post"><button>${title}</button></form>`;
 export function shell(html: string) {
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>Baseball Workbench · Retrosheet</title></head><body><header><section><a class="brand" href="/">${icon}Baseball Workbench</a><span>공개 예제　 /　 Retrosheet</span></section></header><main>${html}</main><footer><strong>Retrosheet</strong><p>${esc(notice)}</p>개인 연구 프로젝트 · MLB 공식 서비스와 무관합니다.</footer></body></html>`;
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><title>Yagoo Lab · Retrosheet</title></head><body><header><section><a class="brand" href="/">${icon}Yagoo Lab</a><span>공개 예제　 /　 Retrosheet</span></section></header><main>${html}</main><footer><strong>Retrosheet</strong><p>${esc(notice)}</p>개인 연구 프로젝트 · MLB 공식 서비스와 무관합니다.</footer></body></html>`;
 }
 export function landing(stored: string | null, available = false) {
   return shell(`${available ? `<div class="line seasonEntry"><a href="/season">2024 정규시즌 경기 찾기 →</a><a href="/season/re24">시즌 실측 득점기대값 →</a></div>` : ""}<article class="intro"><div><div class="tag">MLB　/　2024 정규시즌</div><h1>서울 시리즈 개막전</h1><p>2024년 3월 20일　·　<span>고척스카이돔</span></p><h2>LA 다저스 <small>원정</small>　 샌디에이고 <small>홈</small></h2>

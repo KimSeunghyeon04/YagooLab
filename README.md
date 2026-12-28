@@ -1,6 +1,6 @@
-# Baseball Workbench
+# Yagoo Lab
 
-2024년 MLB 정규시즌의 경기 기록을 대조하고 득점기대값에서 근거 플레이까지 찾아보는 로컬 앱입니다. Retrosheet의 공개 자료를 사용한 개인 프로젝트입니다.
+Yagoo Lab(야구랩)은 여러 리그의 야구 기록을 분석하고 경기를 재생하는 로컬 앱입니다. Retrosheet 예제에서는 2024년 MLB 정규시즌 기록을 대조하고 득점기대값을 계산한 근거 플레이를 찾아볼 수 있습니다.
 
 > The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at 20 Sunset Rd., Newark, DE 19711.
 

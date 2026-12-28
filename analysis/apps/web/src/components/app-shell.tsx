@@ -102,12 +102,12 @@ export function AppShell({ children }: PropsWithChildren): React.JSX.Element {
         본문으로 건너뛰기
       </a>
       <header className="topbar">
-        <Link className="brand-name" to="/" aria-label="Baseball Workbench 홈">
+        <Link className="brand-name" to="/" aria-label="Yagoo Lab 홈">
           <svg className="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
             <path d="M4 4h20v13L14 25 4 17Z" stroke="currentColor" strokeWidth="1.5" />
             <path d="M9 10h10M9 15h6" stroke="currentColor" strokeWidth="1.5" />
           </svg>
-          <strong>Baseball Workbench</strong>
+          <strong>Yagoo Lab</strong>
         </Link>
 
         <div className="topbar-actions">

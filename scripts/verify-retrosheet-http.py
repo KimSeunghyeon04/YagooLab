@@ -1,4 +1,4 @@
-"""Compare the running local workbench with the pinned Retrosheet CSVs, independently of the adapter."""
+"""Compare the running Yagoo Lab app with the pinned Retrosheet CSVs, independently of the adapter."""
 import argparse
 from collections import Counter, defaultdict
 import csv
