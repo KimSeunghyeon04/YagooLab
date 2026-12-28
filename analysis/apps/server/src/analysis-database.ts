@@ -32,6 +32,7 @@ export function openCommonDatabase(config: AnalysisConfig, max = 4, verify = tru
       const profile = await readLeague(config);
       if (
         profile.context.snapshot !== id ||
+        profile.context.recordsOnly !== scope.recordsOnly ||
         JSON.stringify(profile.context.rules) !== JSON.stringify(scope.rules)
       )
         return false;

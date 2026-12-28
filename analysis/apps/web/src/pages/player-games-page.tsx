@@ -28,6 +28,8 @@ function GameRecords({ data }: { data: PlayerGameRecordsResponse }) {
       >
         {row.gameDate}
       </Link>
+    ) : activeLeague.recordsOnly ? (
+      row.gameDate
     ) : (
       <AnalysisEvidenceLink
         to={replayGameUrl(row.gameId, row.revision)}
@@ -116,7 +118,7 @@ export function PlayerGamesPage() {
       {records.data?.rows.length === 0 && (
         <p role="status">선택한 범위에 경기별 기록이 없습니다.</p>
       )}
-      {(records.data?.rows.length && !activeLeague.observations && role === "pitcher" && rawId && (
+      {(records.data?.rows.length && !activeLeague.recordsOnly && role === "pitcher" && rawId && (
         <section className="player-report-related" aria-label="등판 심화 분석">
           <Link
             to={playerAnalysisHref(

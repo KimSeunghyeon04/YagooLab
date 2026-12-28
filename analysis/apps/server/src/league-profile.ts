@@ -96,7 +96,16 @@ export async function readLeague(config: AppConfig) {
  JOIN analysis_v1.game_context x USING(dataset_id,snapshot_id,unit_id,revision)
  WHERE m.dataset_id=$1 AND m.snapshot_id=$2 AND x.competition='regular' AND c.domain='observed_play' AND c.observed_count>0 GROUP BY g.season ORDER BY g.season DESC`)
       ).map((r): { season: number; games: number } => ({ season: r.season, games: r.games }));
-      const context: LeagueContext = { key: config.key, snapshot: id, rules };
+      // Every base snapshot has empty play views. Tables installed by another
+      // dataset do not imply this publication has a play-by-play timeline.
+      const plays = await query(`SELECT 1 FROM analysis_v1.coverage
+ WHERE dataset_id=$1 AND snapshot_id=$2 AND domain='play' AND observed_count>0 LIMIT 1`);
+      const context: LeagueContext = {
+        key: config.key,
+        snapshot: id,
+        rules,
+        recordsOnly: plays.length === 0,
+      };
       const label: string = config.label || games[0]?.league_id;
       return { context: validateLeague(context), label, observations, partial: rules.partial };
     });

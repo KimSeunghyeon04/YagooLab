@@ -1,6 +1,7 @@
 import type {
   AnalysisScopeOptions,
   DisciplineCatalog,
+  League,
   PitchAnalysisCatalog,
   PlayerDirectoryEntry,
   PlayerDirectorySeason,
@@ -64,14 +65,21 @@ export const playerAnalysisSections = {
   ],
 } as const;
 
-export const playerReportTabs = [
+const recordTabs = [
   { tab: "basic", label: "기본 기록" },
   { tab: "games", label: "경기별" },
+] as const;
+const allTabs = [
+  ...recordTabs,
   { tab: "splits", label: "상황별" },
   { tab: "pitches", label: "구종·코스" },
   { tab: "matchup", label: "맞대결" },
 ] as const;
-export type PlayerReportTab = (typeof playerReportTabs)[number]["tab"];
+export type PlayerReportTab = (typeof allTabs)[number]["tab"];
+
+export function playerReportTabs(league: Pick<League, "recordsOnly">) {
+  return league.recordsOnly ? recordTabs : allTabs;
+}
 
 export function playerReportTabPath(tab: PlayerReportTab, role: PlayerAnalysisRole) {
   return {

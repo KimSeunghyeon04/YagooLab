@@ -12,6 +12,7 @@ const year = Type.Integer({ minimum: 1000, maximum: 2200 });
 const leagueSchema = Type.Object({
   key: Type.String(),
   snapshot: Type.String(),
+  recordsOnly: Type.Boolean(),
   rules: Type.Object({
     first: year,
     latest: year,
@@ -37,7 +38,12 @@ const leagueSchema = Type.Object({
 export function validateLeague(context: LeagueContext) {
   return Value.Decode(leagueSchema, context);
 }
-export type LeagueContext = { key: string; rules: LeagueRules; snapshot: string };
+export type LeagueContext = {
+  key: string;
+  rules: LeagueRules;
+  snapshot: string;
+  recordsOnly: boolean;
+};
 const storage = new AsyncLocalStorage<LeagueContext>();
 const name = "bw.analysis.scope";
 const saved = getEnvironmentData(name);

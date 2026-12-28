@@ -31,26 +31,25 @@ export function AppShell({ children }: PropsWithChildren): React.JSX.Element {
     location.pathname === "/analysis/players" || location.pathname === "/analysis"
       ? location.pathname + location.search
       : "/analysis/players";
-  const groups = activeLeague.observations
+  const groups = activeLeague.recordsOnly
     ? [
         { label: "선수", items: [{ to: "/analysis/players", label: "선수 분석", end: false }] },
         {
           label: "리그·경기",
           items: [
             { to: "/analysis/statistics", label: "선수·팀 성적", end: false },
-            { to: "/analysis/observations", label: "기대득점", end: false },
+            ...(activeLeague.observations
+              ? [{ to: "/analysis/observations", label: "기대득점", end: false }]
+              : []),
           ],
         },
       ]
-    : activeLeague.partial.length
-      ? [
-          ...analysisGroups,
-          {
-            label: "부분 기록",
-            items: [{ to: "/analysis/published", label: "경기별 제공 기록", end: false }],
-          },
-        ]
-      : analysisGroups;
+    : [...analysisGroups];
+  if (activeLeague.partial.length)
+    groups.push({
+      label: "부분 기록",
+      items: [{ to: "/analysis/published", label: "경기별 제공 기록", end: false }],
+    });
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
@@ -194,6 +193,11 @@ export function AppShell({ children }: PropsWithChildren): React.JSX.Element {
           ))}
         </nav>
         <main ref={main} id="main-content" className="main-content" tabIndex={-1}>
+          {activeLeague.recordsOnly && !activeLeague.observations && (
+            <p className="analysis-caption">
+              이 리그는 선수·팀 기본 기록과 경기별 성적을 제공합니다.
+            </p>
+          )}
           {activeLeague.observations && (
             <p className="analysis-caption">
               {activeLeague.observations

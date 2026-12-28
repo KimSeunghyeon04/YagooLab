@@ -31,7 +31,7 @@ import {
 
 export const playerStatisticsRoutes: FastifyPluginAsyncTypebox<{
   pool: StatisticsSource;
-
+  recordsOnly?: boolean;
   onPrepare?: (prepare: (season: number, signal: AbortSignal) => Promise<void>) => void;
 }> = async (app, context) => {
   const repository = new PlayerStatisticsRepository(context.pool);
@@ -100,16 +100,17 @@ export const playerStatisticsRoutes: FastifyPluginAsyncTypebox<{
     },
     (request) => repository.playerGames(request.query),
   );
-  app.get(
-    "/api/v2/analysis/statistics/player-splits",
-    {
-      schema: {
-        querystring: PlayerSplitQuerySchema,
-        response: { 200: PlayerSplitResponseSchema, 400: ApiErrorSchema, 500: ApiErrorSchema },
+  if (!context.recordsOnly)
+    app.get(
+      "/api/v2/analysis/statistics/player-splits",
+      {
+        schema: {
+          querystring: PlayerSplitQuerySchema,
+          response: { 200: PlayerSplitResponseSchema, 400: ApiErrorSchema, 500: ApiErrorSchema },
+        },
       },
-    },
-    (request) => repository.playerSplits(request.query),
-  );
+      (request) => repository.playerSplits(request.query),
+    );
   app.get(
     "/api/v2/analysis/statistics/player-seasons",
     {

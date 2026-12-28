@@ -54,7 +54,7 @@ export function PlayerBasicStatisticsPage() {
     ...(role === "pitcher"
       ? pitcherCatalogQueryOptions(season, scope.options)
       : batterCatalogQueryOptions(season, scope.options)),
-    enabled: identity === null && scope.error === null,
+    enabled: !activeLeague.recordsOnly && identity === null && scope.error === null,
     select: analysisCatalogPlayers,
   });
   const sourceId = params.get(role) ?? catalog.data?.[0]?.id ?? null;
@@ -63,7 +63,8 @@ export function PlayerBasicStatisticsPage() {
   const record = player?.seasons.find((entry) => entry.season === season);
   const legacy = identity === null && player === undefined;
   const loading =
-    identity === null && (sourceId === null ? catalog.isPending : directory.isPending);
+    identity === null &&
+    (sourceId === null ? !activeLeague.recordsOnly && catalog.isPending : directory.isPending);
   const selectionError = identity === null && sourceId === null ? catalog.error : null;
   const dateFiltered = scope.options.dateFrom !== undefined || scope.options.dateTo !== undefined;
   const query = {
@@ -85,14 +86,15 @@ export function PlayerBasicStatisticsPage() {
   const reportRole = playerRoleForRecord(record, role);
   const competition = scope.options.competition;
   const id = playerRecordId(record, reportRole);
-  const prepareSeason =
-    !activeLeague.observations &&
-    !dateFiltered &&
-    sample === undefined &&
-    competition === "regular";
+  const tabs = playerReportTabs(activeLeague);
+  const prepareSeason = !dateFiltered && sample === undefined && competition === "regular";
   // The map needs the longest read. Give it a head start while the annual table loads.
   const pitchHref =
-    prepareSeason && identity && id && (records.isFetching || hasRecords)
+    prepareSeason &&
+    tabs.some(({ tab }) => tab === "pitches") &&
+    identity &&
+    id &&
+    (records.isFetching || hasRecords)
       ? playerAnalysisHref(
           playerReportTabPath("pitches", reportRole),
           reportRole,
@@ -109,7 +111,7 @@ export function PlayerBasicStatisticsPage() {
   useEffect(() => {
     if (!hasRecords || !prepareSeason || !identity || !id) return;
     const timer = setTimeout(() => {
-      for (const { tab } of playerReportTabs) {
+      for (const { tab } of tabs) {
         if (tab === "basic" || tab === "pitches") continue;
         const path = playerReportTabPath(tab, reportRole);
         preparePlayerReport(
@@ -119,7 +121,7 @@ export function PlayerBasicStatisticsPage() {
       }
     }, 50);
     return () => clearTimeout(timer);
-  }, [client, hasRecords, prepareSeason, identity, id, competition, season, reportRole]);
+  }, [client, hasRecords, prepareSeason, identity, id, competition, season, reportRole, tabs]);
   const summary = dateFiltered ? "선택 기간 성적" : "연도별 성적 · 수집 경기 합계";
   const battingId = legacy && role === "batter" ? sourceId : record?.battingPlayerId;
   const pitchingId = legacy && role === "pitcher" ? sourceId : record?.pitchingPlayerId;
@@ -148,6 +150,9 @@ export function PlayerBasicStatisticsPage() {
         {error === null && <p className="analysis-caption">{summary}</p>}
       </header>
       {error && <p role="alert">{error}</p>}
+      {activeLeague.recordsOnly && identity === null && !sourceId && (
+        <Link to="/analysis/players">선수 목록에서 선수를 선택하세요.</Link>
+      )}
       {error === null && selectionError && (
         <div role="alert">
           <p>선수 목록을 읽지 못했습니다. {selectionError.message}</p>
@@ -180,9 +185,11 @@ export function PlayerBasicStatisticsPage() {
       {error === null && records.isSuccess && !hasRecords && (
         <p role="status" className="panel">
           선택한 범위에 이 선수의 기본 기록이 없습니다.{" "}
-          <Link to={`/analysis/coverage?${analysisScopeSearch(season, scope.options)}`}>
-            경기 분류와 수집 범위 확인
-          </Link>
+          {!activeLeague.recordsOnly && (
+            <Link to={`/analysis/coverage?${analysisScopeSearch(season, scope.options)}`}>
+              경기 분류와 수집 범위 확인
+            </Link>
+          )}
         </p>
       )}
       {error === null && hasRecords && (

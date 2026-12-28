@@ -3,6 +3,7 @@ const league = Type.Object(
   {
     key: Type.String({ pattern: "^[a-z][a-z0-9-]{0,39}$" }),
     label: Type.String(),
+    recordsOnly: Type.Boolean(),
     observations: Type.Optional(
       Type.Array(
         Type.Object(

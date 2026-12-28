@@ -14,6 +14,7 @@ import { installHttpErrorHandler } from "./http-error-handler.js";
 import { installLocalRequestBoundary } from "./local-request-boundary.js";
 import { ReplayService } from "./replay-service.js";
 import { replayRoutes } from "./routes/replay.js";
+import { playerStatisticsRoutes } from "./routes/player-statistics.js";
 import { analysisRoutes } from "./routes/analysis.js";
 import { analysisModelRoutes } from "./routes/analysis-models.js";
 import { analysisPreparationRoutes } from "./routes/analysis-preparation.js";
@@ -67,8 +68,6 @@ function registerAnalysis(
   });
   if (runtime.analysisModelJobs !== undefined)
     app.register(analysisModelRoutes, { jobs: runtime.analysisModelJobs });
-  if (runtime.analysisPreparation !== undefined)
-    app.register(analysisPreparationRoutes, { preparation: runtime.analysisPreparation });
 }
 export function createAnalysisApp(
   config: ReturnType<typeof loadAnalysisConfig>,
@@ -83,17 +82,21 @@ function attachRoutes(
   app: FastifyInstance,
   config: ReturnType<typeof loadAnalysisConfig>,
   runtime: AnalysisRuntime,
+  recordsOnly = false,
 ) {
   const shared = runtime.commonDatabase;
+  app.register(analysisSystemRoutes, { config, source: shared });
+  app.register(analysisPreparationRoutes, { preparation: runtime.analysisPreparation });
+  app.addHook("onClose", async () => runtime.close());
+  if (recordsOnly) {
+    app.register(playerStatisticsRoutes, { pool: shared, recordsOnly });
+    return;
+  }
   const repository = new CommonReplayRepository(shared);
   const replayService = new ReplayService(repository);
-  app.register(analysisSystemRoutes, { config, source: shared });
   app.register(replayRoutes, { repository, replayService });
   registerAnalysis(app, runtime, shared);
-  app.addHook("onClose", async () => {
-    replayService.close();
-    await runtime.close();
-  });
+  app.addHook("onClose", async () => replayService.close());
 }
 
 export async function createLeagueApp(serverFactory?: FastifyServerFactory) {
@@ -106,6 +109,7 @@ export async function createLeagueApp(serverFactory?: FastifyServerFactory) {
     const { context, label, partial, observations } = await readLeague(config);
     leagues.push({
       key: context.key,
+      recordsOnly: context.recordsOnly,
       ...(observations.length ? { observations } : {}),
       label,
       partial,
@@ -140,9 +144,9 @@ export async function createLeagueApp(serverFactory?: FastifyServerFactory) {
           });
         await inLeague(context, async () => {
           const runtime = await createAnalysisRuntime(
-            observations.length ? { ...config, analysisAutoRefresh: false } : config,
+            context.recordsOnly ? { ...config, analysisAutoRefresh: false } : config,
           );
-          attachRoutes(child, config, runtime);
+          attachRoutes(child, config, runtime, context.recordsOnly);
           if (observations.length) {
             const host = child.withTypeProvider<TypeBoxTypeProvider>();
             host.get(

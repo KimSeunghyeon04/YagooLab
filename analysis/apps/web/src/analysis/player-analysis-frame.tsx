@@ -194,8 +194,7 @@ function PlayerNavigation({ role, path }: { role: PlayerAnalysisRole; path: stri
       ? href
       : `${href}&${new URLSearchParams({ sample: nextSample })}`;
   }
-  const links = playerReportTabs.flatMap(({ tab, label }) => {
-    if (activeLeague.observations && tab !== "games" && tab !== "basic") return [];
+  const links = playerReportTabs(activeLeague).flatMap(({ tab, label }) => {
     const href = reportHref(tab, reportRole);
     return href === null ? [] : [{ tab, label, href }];
   });

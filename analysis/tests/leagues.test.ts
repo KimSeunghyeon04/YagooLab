@@ -1,5 +1,8 @@
 import { AnalysisPreparationManager } from "../apps/server/dist/jobs/analysis-preparation-manager.js";
 import { Pool } from "pg";
+import { Value } from "@sinclair/typebox/value";
+import { LeagueCatalogSchema } from "../packages/contracts/dist/index.js";
+import { playerReportTabs } from "../apps/web/src/analysis/player-analysis-navigation";
 import { createLeagueApp } from "../apps/server/dist/app.js";
 import { it, expect, vi } from "vitest";
 import { mkdtempDisposable, writeFile } from "node:fs/promises";
@@ -24,6 +27,7 @@ import {
 } from "../packages/persistence/dist/analysis-venues.js";
 const historical: LeagueContext = {
   key: "north",
+  recordsOnly: false,
   snapshot: "a",
   rules: {
     first: 1975,
@@ -38,6 +42,7 @@ const historical: LeagueContext = {
 };
 const other: LeagueContext = {
   key: "south",
+  recordsOnly: true,
   snapshot: "b",
   rules: {
     ...historical.rules,
@@ -136,6 +141,27 @@ it("isolates model storage by database and dataset, rejects ambiguous CLI target
   }
 });
 
+it("offers only supported player reports, including when no observation feed exists", () => {
+  const league = {
+    key: "example",
+    label: "Example",
+    partial: [],
+    first: 2024,
+    zones: {},
+    baseline: null,
+  };
+  const modes = Value.Decode(LeagueCatalogSchema, [
+    { ...league, recordsOnly: true },
+    { ...league, recordsOnly: true, observations: [{ season: 2024, games: 1 }] },
+    { ...league, recordsOnly: false },
+  ]);
+  expect(modes.map((entry) => playerReportTabs(entry).map(({ tab }) => tab))).toEqual([
+    ["basic", "games"],
+    ["basic", "games"],
+    ["basic", "games", "splits", "pitches", "matchup"],
+  ]);
+});
+
 it.skipIf(process.env.BW_TEST_LEAGUES !== "1")(
   "serves concurrent league URLs from exactly the configured sealed snapshots",
   async () => {
@@ -150,9 +176,8 @@ it.skipIf(process.env.BW_TEST_LEAGUES !== "1")(
         await app.ready();
         const catalog = await app.inject("/api/v2/leagues");
         expect(catalog.statusCode).toBe(200);
-        expect(catalog.json().map((entry: { key: string }) => entry.key)).toEqual(
-          configs.map((c) => c.key),
-        );
+        const entries = Value.Decode(LeagueCatalogSchema, catalog.json());
+        expect(entries.map((entry) => entry.key)).toEqual(configs.map((c) => c.key));
         for (const field of [
           "password",
           "database",
@@ -180,7 +205,28 @@ it.skipIf(process.env.BW_TEST_LEAGUES !== "1")(
       WHERE dataset_id=$1 AND sealed_at IS NOT NULL ORDER BY season DESC`,
                 [datasetId],
               );
-              const response = await app.inject("/api/leagues/" + c.key + "/v2/analysis/seasons");
+              // Independently check the actual plays, not the coverage metadata used at startup.
+              const plays = await pool.query(
+                `SELECT 1 FROM analysis_v1.current_snapshot
+                 JOIN analysis_v1.snapshot_member USING(dataset_id,snapshot_id)
+                 JOIN analysis_v1.play USING(dataset_id,unit_id,revision)
+                 WHERE dataset_id=$1 LIMIT 1`,
+                [datasetId],
+              );
+              const recordsOnly = plays.rows.length === 0;
+              expect(entries.find((entry) => entry.key === c.key)?.recordsOnly).toBe(recordsOnly);
+              const api = "/api/leagues/" + c.key + "/v2/analysis/";
+              for (const path of [
+                "batter-discipline",
+                "batter-profile/test",
+                "statistics/player-splits",
+                "pitch-shape",
+              ]) {
+                // An invalid season distinguishes an installed route from an unsupported one without running a model.
+                const result = await app.inject(api + path + "?season=invalid");
+                expect(result.statusCode, c.key + "/" + path).toBe(recordsOnly ? 404 : 400);
+              }
+              const response = await app.inject(api + "seasons");
               expect(response.statusCode).toBe(200);
               const data = response.json();
               expect(data.seasons).toEqual(expected.rows.map((r) => r.season));

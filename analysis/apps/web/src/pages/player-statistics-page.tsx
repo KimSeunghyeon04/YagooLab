@@ -1,3 +1,4 @@
+import { activeLeague } from "../league";
 import { analysisQueryMeta } from "../analysis/analysis-query-meta";
 import { AnalysisSeasonOptions, useAnalysisSeason } from "../analysis/analysis-seasons";
 import { useState } from "react";
@@ -285,9 +286,11 @@ export function PlayerStatisticsPage() {
                   최소 표본 해제
                 </button>
               )}
-              <Link to={`/analysis/coverage?${analysisScopeSearch(season, scope.options)}`}>
-                경기 분류와 수집 범위 확인
-              </Link>
+              {!activeLeague.recordsOnly && (
+                <Link to={`/analysis/coverage?${analysisScopeSearch(season, scope.options)}`}>
+                  경기 분류와 수집 범위 확인
+                </Link>
+              )}
             </div>
           )}
           <nav aria-label="성적 페이지">
